@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنشاء حساب - DZ SentiVision</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --navy:   #07264a;
+  --blue:   #1a4a8a;
+  --accent: #e8a020;
+  --bg:     #f0f4f8;
+  --card:   #ffffff;
+  --text:   #1e293b;
+  --muted:  #64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{background:linear-gradient(135deg,var(--navy),var(--blue));min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+
+.header{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.15);color:#fff;padding:14px 30px;display:flex;justify-content:space-between;align-items:center;width:100%;position:fixed;top:0;left:0;z-index:100}
+.logo{font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:12px}
+.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;padding:7px 16px;border-radius:20px;font-size:.88rem;transition:.3s}
+.nav-links a:hover{background:rgba(255,255,255,.2);color:#fff}
+
+.page-wrap{width:100%;max-width:480px;margin-top:70px}
+
+.logo-top{text-align:center;margin-bottom:24px}
+.logo-top img{width:160px;height:auto;filter:drop-shadow(0 4px 16px rgba(0,0,0,.3))}
+
+.card{background:var(--card);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:40px 36px}
+.card-title{font-size:1.8rem;font-weight:800;color:var(--navy);text-align:center;margin-bottom:6px}
+.card-sub{text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:30px}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.form-group label i{color:var(--navy);margin-left:6px}
+.form-group input{width:100%;padding:13px 18px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:.95rem;font-family:'Tajawal',sans-serif;transition:.2s;background:#f8fafc}
+.form-group input:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(7,38,74,.08)}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px;padding-right:4px}
+
+.terms{display:flex;align-items:flex-start;gap:10px;margin:16px 0 22px;font-size:.9rem;color:var(--text)}
+.terms input[type="checkbox"]{width:18px;height:18px;margin-top:2px;cursor:pointer;accent-color:var(--navy);flex-shrink:0}
+.terms a{color:var(--navy);font-weight:600;text-decoration:none}
+.terms a:hover{color:var(--accent)}
+
+.btn-submit{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px}
+.btn-submit:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed}
+
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:.88rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e2e8f0}
+
+.social-row{display:flex;gap:12px;justify-content:center}
+.social-btn{flex:1;padding:11px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;font-size:.9rem;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;font-family:'Tajawal',sans-serif}
+.social-btn:hover{border-color:var(--navy);background:#f0f4f8}
+.social-btn .fab.fa-google{color:#ea4335}
+.social-btn .fab.fa-facebook-f{color:#1877f2}
+
+.link-row{text-align:center;margin-top:20px;font-size:.92rem;color:var(--muted)}
+.link-row a{color:var(--navy);font-weight:700;text-decoration:none}
+.link-row a:hover{color:var(--accent)}
+
+.back-link{text-align:center;margin-top:16px}
+.back-link a{color:rgba(255,255,255,.75);font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+.back-link a:hover{color:#fff}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e293b;color:#fff;padding:12px 24px;border-radius:30px;font-size:.9rem;z-index:2000;transition:.4s;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.error{background:#991b1b}
+.toast.success{background:#166534}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="index.html" class="logo"><i class="fas fa-brain"></i> <span>SentiDZ</span></a>
+  <div class="nav-links">
+    <a href="index.html">الرئيسية</a>
+    <a href="pricing.html">الأسعار</a>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="logo-top">
+    <img src="222.png" alt="SentiDZ">
+  </div>
+
+  <div class="card">
+    <div class="card-title">إنشاء حساب جديد</div>
+    <div class="card-sub">انضم إلى SentiDZ مجاناً</div>
+
+    <form id="signupForm">
+      <div class="form-group">
+        <label><i class="fas fa-user"></i> الاسم الكامل</label>
+        <input type="text" id="fullname" placeholder="أدخل اسمك الكامل" required>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+        <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> كلمة المرور</label>
+          <input type="password" id="password" placeholder="8 أحرف على الأقل" required>
+          <div class="hint">8 أحرف على الأقل</div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> تأكيد المرور</label>
+          <input type="password" id="confirmPassword" placeholder="أعد الإدخال" required>
+        </div>
+      </div>
+      <div class="terms">
+        <input type="checkbox" id="terms" required>
+        <label for="terms">أوافق على <a href="#">شروط الخدمة</a> و <a href="#">سياسة الخصوصية</a></label>
+      </div>
+      <button type="submit" class="btn-submit" id="signupBtn">
+        <i class="fas fa-user-plus"></i> اشترك الآن
+      </button>
+      <div class="link-row">لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a></div>
+      <div class="divider">أو</div>
+      <div class="social-row">
+        <button type="button" class="social-btn"><i class="fab fa-google"></i> جوجل</button>
+        <button type="button" class="social-btn"><i class="fab fa-facebook-f"></i> فيسبوك</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="back-link">
+    <a href="index.html"><i class="fas fa-arrow-right"></i> العودة للصفحة الرئيسية</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'https://dz-sentivision-api.onrender.com';
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+document.getElementById('signupForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const fullname = document.getElementById('fullname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const terms = document.getElementById('terms').checked;
+
+  if (!fullname || !email || !password) { showToast('❌ الرجاء ملء جميع الحقول', 'error'); return; }
+  if (password !== confirmPassword) { showToast('❌ كلمة المرور غير متطابقة', 'error'); return; }
+  if (password.length < 8) { showToast('❌ كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'error'); return; }
+  if (!terms) { showToast('❌ يجب الموافقة على الشروط والأحكام', 'error'); return; }
+
+  const btn = document.getElementById('signupBtn');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+  btn.disabled = true;
+
+  try {
+    const response = await fetch(`${API_URL}/api/auth/signup`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ fullname, email, password })
+    });
+    let data;
+    try { data = await response.json(); } catch(e) { throw new Error('استجابة غير صالحة من الخادم'); }
+    if (data && data.success === true) {
+      showToast('✅ تم إنشاء الحساب بنجاح!', 'success');
+      if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      if (data.token) localStorage.setItem('token', data.token);
+      setTimeout(() => { window.location.href = 'analysis-page.html'; }, 800);
+    } else {
+      showToast('❌ ' + (data.error || 'حدث خطأ غير معروف'), 'error');
+    }
+  } catch (error) {
+    showToast('❌ خطأ في الاتصال بالخادم: ' + error.message, 'error');
+  } finally {
+    btn.innerHTML = orig; btn.disabled = false;
+  }
+});
+
+const savedUser = localStorage.getItem('user');
+if (savedUser) { try { const u = JSON.parse(savedUser); if(u && u.id) window.location.href = 'analysis-page.html'; } catch(e) { localStorage.removeItem('user'); } }
+</script>
+</body>
+</html>

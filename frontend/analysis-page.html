@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>واجهة التحليل - DZ SentiVision</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --navy:   #07264a;
+  --blue:   #1a4a8a;
+  --accent: #e8a020;
+  --green:  #22c55e;
+  --red:    #ef4444;
+  --bg:     #f0f4f8;
+  --card:   #ffffff;
+  --text:   #1e293b;
+  --muted:  #64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.logo span{color:var(--accent)}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.user-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.15);padding:8px 18px;border-radius:30px;backdrop-filter:blur(5px);font-size:.9rem}
+.user-pill i{font-size:1.2rem}
+.btn-header{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:.85rem;font-family:'Tajawal',sans-serif;display:flex;align-items:center;gap:6px;transition:.2s;text-decoration:none}
+.btn-header:hover{background:rgba(255,255,255,.3)}
+
+/* Hero band */
+.hero-band{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;text-align:center;padding:30px 20px 40px}
+.hero-band h2{font-size:1.9rem;font-weight:800;margin-bottom:8px}
+.hero-band h2 span{color:var(--accent)}
+.hero-band p{opacity:.85;font-size:1rem;max-width:500px;margin:0 auto}
+
+/* Main content */
+.container{max-width:1300px;margin:0 auto;padding:30px 20px;flex:1;width:100%}
+
+/* Analysis grid */
+.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:30px}
+
+.option-card{background:var(--card);border-radius:16px;padding:26px;border:2px solid #e2e8f0;transition:.3s;display:flex;flex-direction:column}
+.option-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(7,38,74,.1)}
+
+.option-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px;background:#dbeafe;color:#2563eb}
+.option-icon.img-ic{background:#fef3c7;color:#d97706}
+.option-icon.combo-ic{background:#dcfce7;color:#16a34a}
+.option-icon.folder-ic{background:#ede9fe;color:#7c3aed}
+
+.option-card h3{font-size:1.15rem;font-weight:800;color:var(--navy);margin-bottom:8px}
+.option-card p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:16px;flex:1}
+
+textarea{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:.92rem;resize:vertical;transition:.2s;font-family:'Tajawal',sans-serif;margin-bottom:10px}
+textarea:focus{outline:none;border-color:var(--navy)}
+
+.btn-action{width:100%;padding:11px;border-radius:10px;border:none;cursor:pointer;font-size:.92rem;font-weight:700;transition:.3s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-family:'Tajawal',sans-serif}
+.btn-action.primary{background:var(--navy);color:#fff}
+.btn-action.primary:hover{background:var(--blue)}
+.btn-action.secondary{background:#f1f5f9;color:var(--text);border:1.5px solid #e2e8f0}
+.btn-action.secondary:hover{background:#e2e8f0}
+
+.image-preview{margin-top:10px;display:none;text-align:center}
+.image-preview img{max-width:100%;max-height:140px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.file-name{margin-top:8px;font-size:.82rem;color:var(--navy);font-weight:600;text-align:center}
+
+/* Loading */
+.loading{display:none;text-align:center;padding:30px;background:var(--card);border-radius:16px;margin:0 0 24px;border:2px solid #e2e8f0}
+.loading i{font-size:2.5rem;color:var(--blue);margin-bottom:12px}
+.loading p{color:var(--navy);font-size:1.05rem;font-weight:600}
+
+/* Result */
+.result-section{background:var(--card);border-radius:16px;padding:30px;border:2px solid #e2e8f0;margin-bottom:24px;display:none;text-align:center}
+.sentiment-result{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.sentiment-icon{font-size:4.5rem}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.neutral{color:var(--accent)}
+.sentiment-text{font-size:2.2rem;font-weight:800;color:var(--navy)}
+
+.confidence-box{background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0}
+.confidence-box p{font-size:1rem;color:var(--text)}
+.confidence-value{font-weight:800;color:var(--blue);font-size:1.4rem}
+
+.error-message{background:#fef2f2;color:#b91c1c;padding:14px;border-radius:10px;margin-top:16px;font-weight:600;border:1px solid #fecaca}
+
+/* Folder results */
+.chart-container{max-width:400px;margin:0 auto 24px}
+.stats-container{background:#f8fafc;border-radius:12px;padding:20px;margin-top:16px;border:1px solid #e2e8f0}
+
+footer{background:linear-gradient(135deg,var(--navy),var(--blue));color:rgba(255,255,255,.8);text-align:center;padding:18px;font-size:.9rem}
+
+@media(max-width:768px){
+  .header{flex-direction:column;align-items:flex-start}
+  .hero-band h2{font-size:1.5rem}
+  .analysis-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><i class="fas fa-brain"></i> <span>SentiDZ</span></div>
+  <div class="header-right">
+    <div class="user-pill"><i class="fas fa-user-circle"></i> <span id="userName">مستخدم</span></div>
+    <a href="pricing.html" class="btn-header"><i class="fas fa-tags"></i> الأسعار</a>
+    <a href="index.html" class="btn-header"><i class="fas fa-home"></i> الرئيسية</a>
+    <button class="btn-header" onclick="logout()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+  </div>
+</div>
+
+<div class="hero-band">
+  <h2>واجهة التحليل <span>متعدد الوسائط</span></h2>
+  <p>اختر طريقة التحليل وقم برفع النص أو الصورة أو كليهما لتحليل المشاعر</p>
+</div>
+
+<div class="container">
+
+  <div class="analysis-grid">
+
+    <!-- تحليل النص -->
+    <div class="option-card">
+      <div class="option-icon"><i class="fas fa-file-alt"></i></div>
+      <h3>تحليل النص فقط</h3>
+      <p>تحليل المشاعر من النصوص العربية أو الدارجة الجزائرية أو الفرنسية.</p>
+      <textarea id="textInput" placeholder="اكتب النص هنا..." rows="4"></textarea>
+      <button class="btn-action primary" onclick="analyzeText()"><i class="fas fa-search"></i> تحليل النص</button>
+      <button class="btn-action secondary" onclick="document.getElementById('textFile').click()"><i class="fas fa-upload"></i> رفع ملف نصي</button>
+      <input type="file" id="textFile" accept=".txt" style="display:none;" onchange="handleTextFile(this)">
+      <div class="file-name" id="textFileName"></div>
+    </div>
+
+    <!-- تحليل الصورة -->
+    <div class="option-card">
+      <div class="option-icon img-ic"><i class="fas fa-image"></i></div>
+      <h3>تحليل الصورة فقط</h3>
+      <p>تحليل المشاعر من الصور واستخراج النص منها تلقائياً.</p>
+      <button class="btn-action primary" onclick="document.getElementById('imageFile').click()"><i class="fas fa-cloud-upload-alt"></i> رفع صورة</button>
+      <input type="file" id="imageFile" accept="image/*" style="display:none;" onchange="previewImage(this)">
+      <div class="image-preview" id="imagePreview"><img id="previewImage" src="#" alt="معاينة"></div>
+      <div class="file-name" id="imageFileName"></div>
+      <button class="btn-action primary" onclick="analyzeImage()" style="margin-top:10px;"><i class="fas fa-search"></i> تحليل الصورة</button>
+    </div>
+
+    <!-- تحليل متكامل -->
+    <div class="option-card">
+      <div class="option-icon combo-ic"><i class="fas fa-layer-group"></i></div>
+      <h3>تحليل متكامل</h3>
+      <p>تحليل النص والصورة معًا للحصول على تحليل شامل ودقيق.</p>
+      <textarea id="combinedTextInput" placeholder="أدخل النص هنا..." rows="3"></textarea>
+      <button class="btn-action primary" onclick="document.getElementById('combinedImage').click()"><i class="fas fa-cloud-upload-alt"></i> رفع صورة</button>
+      <input type="file" id="combinedImage" accept="image/*" style="display:none;" onchange="previewCombinedImage(this)">
+      <div class="image-preview" id="combinedImagePreview"><img id="combinedPreviewImg" src="#" alt="معاينة"></div>
+      <div class="file-name" id="combinedFileName"></div>
+      <button class="btn-action primary" onclick="analyzeCombined()" style="margin-top:10px;"><i class="fas fa-search"></i> تحليل متكامل</button>
+    </div>
+
+    <!-- تحليل مجلد -->
+    <div class="option-card">
+      <div class="option-icon folder-ic"><i class="fas fa-folder-open"></i></div>
+      <h3>تحليل ملف كامل</h3>
+      <p>رفع مجلد يحتوي على صور وأرقام متطابقة مع ملف Excel لتحليل المشاعر.</p>
+      <button class="btn-action primary" onclick="document.getElementById('folderInput').click()"><i class="fas fa-folder-open"></i> رفع مجلد</button>
+      <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;" onchange="handleFolderUpload(this)">
+      <div class="file-name" id="folderName"></div>
+      <button class="btn-action primary" onclick="analyzeFolder()" style="margin-top:10px;"><i class="fas fa-chart-pie"></i> تحليل المجلد</button>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loadingIndicator">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>جاري تحليل المحتوى...</p>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section" id="resultSection">
+    <div class="sentiment-result">
+      <div class="sentiment-icon" id="sentimentIcon"><i class="fas fa-smile positive"></i></div>
+      <div class="sentiment-text" id="sentimentText">إيجابي</div>
+    </div>
+    <div class="confidence-box">
+      <p>نسبة الثقة: <span class="confidence-value" id="confidenceValue">87%</span></p>
+    </div>
+    <div id="errorMessage" style="display:none;" class="error-message"></div>
+  </div>
+
+  <!-- Folder results -->
+  <div class="result-section" id="folderResultsSection" style="display:none;">
+    <h3 style="color:var(--navy);margin-bottom:20px;font-size:1.3rem;font-weight:800;">📊 نتائج تحليل المجلد</h3>
+    <div class="chart-container"><canvas id="sentimentChart" width="400" height="400"></canvas></div>
+    <div class="stats-container" id="folderStats"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 | SentiDZ — نظام تحليل المشاعر الجزائري متعدد الوسائط</p>
+</footer>
+
+<script>
+const API_URL = "https://harfi3003-sentiment-api.hf.space/predict";
+let currentTextFile=null, currentImageFile=null, currentCombinedImage=null;
+let currentFolderFiles=[], folderImages=[], folderExcelData=null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  const userData = localStorage.getItem('user');
+  if (!userData) { alert('الرجاء تسجيل الدخول أولاً'); window.location.href = 'login.html'; return; }
+  try { const user = JSON.parse(userData); document.getElementById('userName').textContent = user.fullname || 'مستخدم'; } catch(e) {}
+});
+
+function logout() { localStorage.removeItem('user'); localStorage.removeItem('token'); window.location.href = 'index.html'; }
+
+function handleTextFile(input) {
+  const file = input.files[0];
+  if (file) { currentTextFile = file; document.getElementById('textFileName').textContent = `📄 ${file.name}`;
+    const r = new FileReader(); r.onload = e => { document.getElementById('textInput').value = e.target.result; }; r.readAsText(file); }
+}
+
+function previewImage(input) {
+  const file = input.files[0];
+  if (file) { currentImageFile = file; document.getElementById('imageFileName').textContent = `📸 ${file.name}`;
+    const r = new FileReader(); r.onload = e => { document.getElementById('previewImage').src = e.target.result; document.getElementById('imagePreview').style.display = 'block'; }; r.readAsDataURL(file); }
+}
+
+function previewCombinedImage(input) {
+  const file = input.files[0];
+  if (file) { currentCombinedImage = file; document.getElementById('combinedFileName').textContent = `📸 ${file.name}`;
+    const r = new FileReader(); r.onload = e => { document.getElementById('combinedPreviewImg').src = e.target.result; document.getElementById('combinedImagePreview').style.display = 'block'; }; r.readAsDataURL(file); }
+}
+
+function handleFolderUpload(input) {
+  const files = Array.from(input.files);
+  if (files.length > 0) {
+    currentFolderFiles = files; document.getElementById('folderName').textContent = `📁 مجلد`;
+    folderImages = []; folderExcelData = null;
+    for (const file of files) {
+      if (file.type.startsWith('image/')) { const m = file.name.match(/^(\d+)/); if (m) folderImages.push({ id: parseInt(m[1]), file }); }
+      else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) folderExcelData = file;
+    }
+  }
+}
+
+function displayResult(sentiment, confidence) {
+  const icon = document.getElementById('sentimentIcon'), txt = document.getElementById('sentimentText'), conf = document.getElementById('confidenceValue');
+  document.getElementById('errorMessage').style.display = 'none';
+  if (sentiment === 'positive' || sentiment === 'إيجابي' || sentiment === 'POSITIVE') {
+    txt.textContent = 'إيجابي'; icon.innerHTML = '<i class="fas fa-smile positive"></i>'; conf.style.color = '#22c55e';
+  } else if (sentiment === 'negative' || sentiment === 'سلبي' || sentiment === 'NEGATIVE') {
+    txt.textContent = 'سلبي'; icon.innerHTML = '<i class="fas fa-frown negative"></i>'; conf.style.color = '#ef4444';
+  } else {
+    txt.textContent = 'محايد'; icon.innerHTML = '<i class="fas fa-meh neutral"></i>'; conf.style.color = '#e8a020';
+  }
+  conf.textContent = confidence ? Math.round(confidence * 100) + '%' : '---';
+  document.getElementById('resultSection').style.display = 'block';
+  document.getElementById('folderResultsSection').style.display = 'none';
+}
+
+function displayError(msg) { const e = document.getElementById('errorMessage'); e.textContent = msg; e.style.display = 'block'; document.getElementById('resultSection').style.display = 'block'; }
+
+function showLoading() { document.getElementById('loadingIndicator').style.display = 'block'; document.getElementById('resultSection').style.display = 'none'; document.getElementById('folderResultsSection').style.display = 'none'; }
+function hideLoading() { document.getElementById('loadingIndicator').style.display = 'none'; }
+
+async function analyzeText() {
+  const text = document.getElementById('textInput').value.trim();
+  if (!text) { alert('الرجاء إدخال نص للتحليل'); return; }
+  showLoading();
+  try {
+    const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text }) });
+    if (!res.ok) throw new Error(`خطأ في الخادم (${res.status})`);
+    const result = await res.json(); hideLoading();
+    if (result.sentiment) displayResult(result.sentiment, result.confidence);
+    else if (result.error) displayError(result.error);
+    else displayError('تنسيق رد غير متوقع من الخادم');
+  } catch(e) { hideLoading(); displayError('حدث خطأ في الاتصال بخادم التحليل'); }
+}
+
+async function analyzeImage() {
+  if (!currentImageFile) { alert('الرجاء رفع صورة للتحليل'); return; }
+  showLoading();
+  const r = new FileReader();
+  r.onload = async e => {
+    const base64 = e.target.result.split(',')[1];
+    try {
+      const res = await fetch('https://harfi3003-sentiment-api.hf.space/predict_image', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ image: base64 }) });
+      const result = await res.json(); hideLoading();
+      if (result.sentiment) {
+        let s = result.sentiment;
+        if (s === 'positive') s = 'إيجابي'; if (s === 'negative') s = 'سلبي'; if (s === 'neutral') s = 'محايد';
+        displayResult(s, result.confidence);
+      } else displayError(result.error || 'خطأ في التحليل');
+    } catch(e) { hideLoading(); displayError('حدث خطأ في الاتصال'); }
+  };
+  r.readAsDataURL(currentImageFile);
+}
+
+async function analyzeCombined() {
+  const text = document.getElementById('combinedTextInput').value.trim();
+  if (!text && !currentCombinedImage) { alert('الرجاء إدخال نص أو رفع صورة'); return; }
+  showLoading(); let base64 = '';
+  const sendReq = async () => {
+    try {
+      const res = await fetch('https://harfi3003-sentiment-api.hf.space/predict_combined', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, image: base64 }) });
+      const result = await res.json(); hideLoading();
+      const getVal = s => s==='إيجابي'||s==='positive'?1:s==='سلبي'||s==='negative'?-1:0;
+      const getName = v => v===1?'إيجابي':v===-1?'سلبي':'محايد';
+      if (result.text && result.image) {
+        const tv = getVal(result.text.sentiment), iv = getVal(result.image.sentiment);
+        let fs, fc;
+        if (tv===iv){fs=getName(tv);fc=(result.text.confidence+result.image.confidence)/2;}
+        else if (tv===0){fs=getName(iv);fc=result.image.confidence;}
+        else if (iv===0){fs=getName(tv);fc=result.text.confidence;}
+        else{fs='محايد';fc=Math.max(result.text.confidence,result.image.confidence)*0.5;}
+        displayResult(fs, fc);
+      } else if (result.text) displayResult(result.text.sentiment, result.text.confidence);
+      else if (result.image) displayResult(result.image.sentiment, result.image.confidence);
+      else displayError('خطأ في التحليل');
+    } catch(e) { hideLoading(); displayError('حدث خطأ في الاتصال'); }
+  };
+  if (currentCombinedImage) { const r = new FileReader(); r.onload = async e => { base64 = e.target.result.split(',')[1]; await sendReq(); }; r.readAsDataURL(currentCombinedImage); }
+  else await sendReq();
+}
+
+function readExcelFile(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => { try { const d = new Uint8Array(e.target.result); const wb = XLSX.read(d,{type:'array'}); const ws = wb.Sheets[wb.SheetNames[0]]; res(XLSX.utils.sheet_to_json(ws)); } catch(err){rej(err);} };
+    r.onerror = rej; r.readAsArrayBuffer(file);
+  });
+}
+function imageToBase64(file) { return new Promise((r,j) => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.onerror = j; fr.readAsDataURL(file); }); }
+async function callTextAPI(text) { try { const r = await fetch('https://harfi3003-sentiment-api.hf.space/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}); const d = await r.json(); return {sentiment:d.sentiment,confidence:d.confidence}; } catch{ return {sentiment:'محايد',confidence:0}; } }
+async function callImageAPI(b64) { try { const r = await fetch('https://harfi3003-sentiment-api.hf.space/predict_image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64})}); const d = await r.json(); let s=d.sentiment; if(s==='positive')s='إيجابي'; if(s==='negative')s='سلبي'; if(s==='neutral')s='محايد'; return {sentiment:s,confidence:d.confidence}; } catch{ return {sentiment:'محايد',confidence:0}; } }
+function combineResults(tr, ir) { const gv=s=>s==='إيجابي'?1:s==='سلبي'?-1:0, gn=v=>v===1?'إيجابي':v===-1?'سلبي':'محايد'; const tv=gv(tr.sentiment),iv=gv(ir.sentiment); if(tv===iv)return{sentiment:gn(tv),confidence:(tr.confidence+ir.confidence)/2}; if(tv===0)return{sentiment:gn(iv),confidence:ir.confidence}; if(iv===0)return{sentiment:gn(tv),confidence:tr.confidence}; return{sentiment:'محايد',confidence:Math.max(tr.confidence,ir.confidence)*0.5}; }
+
+function displayFolderResults(results) {
+  const total = results.إيجابي + results.سلبي + results.محايد;
+  if (!total) { document.getElementById('folderStats').innerHTML = '<p style="color:var(--red)">❌ لا توجد بيانات كافية للتحليل</p>'; document.getElementById('folderResultsSection').style.display = 'block'; return; }
+  const ctx = document.getElementById('sentimentChart').getContext('2d');
+  if (window.myChart) window.myChart.destroy();
+  window.myChart = new Chart(ctx, { type:'doughnut', data:{ labels:['😊 إيجابي','😞 سلبي','😐 محايد'], datasets:[{ data:[results.إيجابي,results.سلبي,results.محايد], backgroundColor:['#22c55e','#ef4444','#e8a020'], borderColor:['#fff','#fff','#fff'], borderWidth:4, hoverOffset:10 }] }, options:{ responsive:true, cutout:'65%', plugins:{ legend:{ position:'bottom', labels:{ font:{size:13,family:'Tajawal'}, usePointStyle:true, padding:20, color:'#555' } }, tooltip:{ callbacks:{ label:ctx=>{ const v=ctx.raw,p=((v/total)*100).toFixed(1); return `${ctx.label}: ${v} (${p}%)`; } } } }, animation:{animateRotate:true,duration:1200,easing:'easeInOutQuart'} } });
+  document.getElementById('folderStats').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px;">
+      <div style="background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:16px;padding:20px;text-align:center;color:#fff;box-shadow:0 6px 20px rgba(7,38,74,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">📊</div><div style="font-size:2rem;font-weight:800;">${total}</div><div style="font-size:.85rem;opacity:.85;margin-top:6px;">إجمالي العناصر</div></div>
+      <div style="background:linear-gradient(135deg,#009944,#22c55e);border-radius:16px;padding:20px;text-align:center;color:#fff;box-shadow:0 6px 20px rgba(0,153,68,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">😊</div><div style="font-size:2rem;font-weight:800;">${results.إيجابي}</div><div style="font-size:.85rem;opacity:.85;margin-top:4px;">إيجابي</div>
+        <div style="background:rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:.8rem;font-weight:700;margin-top:8px;display:inline-block;">${((results.إيجابي/total)*100).toFixed(1)}%</div></div>
+      <div style="background:linear-gradient(135deg,#cc0000,#ef4444);border-radius:16px;padding:20px;text-align:center;color:#fff;box-shadow:0 6px 20px rgba(204,0,0,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">😞</div><div style="font-size:2rem;font-weight:800;">${results.سلبي}</div><div style="font-size:.85rem;opacity:.85;margin-top:4px;">سلبي</div>
+        <div style="background:rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:.8rem;font-weight:700;margin-top:8px;display:inline-block;">${((results.سلبي/total)*100).toFixed(1)}%</div></div>
+      <div style="background:linear-gradient(135deg,#cc8800,#e8a020);border-radius:16px;padding:20px;text-align:center;color:#fff;box-shadow:0 6px 20px rgba(204,136,0,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">😐</div><div style="font-size:2rem;font-weight:800;">${results.محايد}</div><div style="font-size:.85rem;opacity:.85;margin-top:4px;">محايد</div>
+        <div style="background:rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:.8rem;font-weight:700;margin-top:8px;display:inline-block;">${((results.محايد/total)*100).toFixed(1)}%</div></div>
+    </div>
+    <div style="margin-top:18px;border-radius:12px;overflow:hidden;height:12px;display:flex;">
+      <div style="width:${((results.إيجابي/total)*100).toFixed(1)}%;background:#22c55e;transition:width 1s;"></div>
+      <div style="width:${((results.سلبي/total)*100).toFixed(1)}%;background:#ef4444;transition:width 1s;"></div>
+      <div style="width:${((results.محايد/total)*100).toFixed(1)}%;background:#e8a020;transition:width 1s;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#888;margin-top:5px;padding:0 2px;">
+      <span>إيجابي ${((results.إيجابي/total)*100).toFixed(1)}%</span><span>سلبي ${((results.سلبي/total)*100).toFixed(1)}%</span><span>محايد ${((results.محايد/total)*100).toFixed(1)}%</span>
+    </div>`;
+  document.getElementById('folderResultsSection').style.display = 'block';
+  document.getElementById('resultSection').style.display = 'none';
+}
+
+async function analyzeFolder() {
+  if (!folderExcelData) { alert('❌ الرجاء رفع مجلد يحتوي على ملف Excel'); return; }
+  if (!folderImages.length) { alert('❌ لم يتم العثور على صور في المجلد'); return; }
+  showLoading();
+  try {
+    const rows = await readExcelFile(folderExcelData);
+    const textMap = new Map();
+    for (const row of rows) { const id=row.id||row.ID; const text=row.text||row.Text; if(id&&text) textMap.set(parseInt(id),text); }
+    const results = { إيجابي:0, سلبي:0, محايد:0 };
+    for (const img of folderImages) { const text=textMap.get(img.id); if(!text) continue; const b64=await imageToBase64(img.file); const [tr,ir]=await Promise.all([callTextAPI(text),callImageAPI(b64)]); const c=combineResults(tr,ir); results[c.sentiment]++; }
+    hideLoading(); displayFolderResults(results);
+  } catch(e) { hideLoading(); displayError('حدث خطأ في تحليل المجلد: ' + e.message); }
+}
+</script>
+</body>
+</html>

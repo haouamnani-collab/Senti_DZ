@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الرئيسية - DZ SentiVision</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --navy:   #07264a;
+  --blue:   #1a4a8a;
+  --accent: #e8a020;
+  --green:  #22c55e;
+  --bg:     #f0f4f8;
+  --card:   #ffffff;
+  --text:   #1e293b;
+  --muted:  #64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:12px}
+.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;padding:8px 16px;border-radius:20px;font-size:.9rem;transition:.3s}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.2);color:#fff}
+
+/* Hero */
+.hero{text-align:center;padding:80px 20px 60px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-logo{margin-bottom:24px}
+.hero-logo img{width:220px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.3))}
+.hero h1{font-size:2.6rem;font-weight:800;margin-bottom:14px;line-height:1.3}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:1.15rem;opacity:.88;max-width:600px;margin:0 auto 40px;line-height:1.8}
+
+.hero-features{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.hero-feature{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:10px 20px;border-radius:30px;font-size:.9rem;backdrop-filter:blur(5px)}
+.hero-feature i{color:var(--accent)}
+
+.cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-cta{padding:14px 36px;border-radius:30px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:.3s;text-decoration:none;display:inline-flex;align-items:center;gap:10px;border:none}
+.btn-cta.primary{background:var(--accent);color:#000}
+.btn-cta.primary:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.btn-cta.outline{background:transparent;border:2px solid rgba(255,255,255,.7);color:#fff}
+.btn-cta.outline:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+
+/* Stats */
+.stats{background:var(--card);padding:40px 20px;border-top:1px solid #e2e8f0}
+.stats-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;text-align:center}
+.stat-item .num{font-size:2.2rem;font-weight:800;color:var(--navy)}
+.stat-item .num span{color:var(--accent)}
+.stat-item .lbl{color:var(--muted);font-size:.95rem;margin-top:4px}
+
+footer{background:linear-gradient(135deg,var(--navy),var(--blue));color:rgba(255,255,255,.75);text-align:center;padding:18px;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><i class="fas fa-brain"></i> <span>SentiDZ</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="active">الرئيسية</a>
+    <a href="analysis-page.html">تحليل</a>
+    <a href="pricing.html">الأسعار</a>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-logo">
+    <img src="222.png" alt="SentiDZ Logo">
+  </div>
+  <h1>نظام ذكي لتحليل <span>المشاعر الجزائرية</span></h1>
+  <p>يعتمد على النصوص والصور لاستخراج المشاعر بدقة عالية باستخدام تقنيات الذكاء الاصطناعي المتطورة</p>
+
+  <div class="hero-features">
+    <div class="hero-feature"><i class="fas fa-comment-dots"></i> تحليل الدارجة الجزائرية</div>
+    <div class="hero-feature"><i class="fas fa-image"></i> تحليل الصور والنصوص</div>
+    <div class="hero-feature"><i class="fas fa-chart-pie"></i> تقارير إحصائية دقيقة</div>
+  </div>
+
+  <div class="cta-btns">
+    <a href="login.html" class="btn-cta primary"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</a>
+    <a href="signup.html" class="btn-cta outline"><i class="fas fa-user-plus"></i> اشترك مجاناً</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="num">50<span>+</span></div>
+      <div class="lbl">تحليل مجاني يومياً</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">3<span> لغات</span></div>
+      <div class="lbl">عربية، دارجة، فرنسية</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">95<span>%</span></div>
+      <div class="lbl">دقة التحليل</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 | SentiDZ — نظام تحليل المشاعر الجزائري</p>
+</footer>
+
+</body>
+</html>
